@@ -7,6 +7,6 @@ print(path)
 
 exampleDir = path + "/Examples/"
 
-example1Dir = exampleDir + "Example1/"
+example1Dir = exampleDir + "Example3/Trials"
 
 model = td_qlearning(example1Dir)
