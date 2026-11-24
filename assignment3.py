@@ -3,7 +3,7 @@ import csv
 from pathlib import Path
 
 class td_qlearning:
-
+  
   #Learning Here
   def __init__(self, directory, alpha = 0.10, gamma = 0.90):
     self.q = {}
