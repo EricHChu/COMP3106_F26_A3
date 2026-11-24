@@ -5,7 +5,7 @@ class td_qlearning:
         # alpha is the learning rate in td-update
         # gamma is the discount factor in the Bellman equation (and hence in the td-update)
         # Return nothing
-
+    
     def qvalue(self, state, action):
         # state is a string representation of a state
         # action is an integer representation of an action
