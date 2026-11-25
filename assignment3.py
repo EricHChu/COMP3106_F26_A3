@@ -76,7 +76,8 @@ class td_qlearning:
   def policy(self, state):
     # state is a string representation of a state
     if state not in self.q:
-      return random.randint(1,3)
+      print("NOT SEEN")
+      return str(random.randint(1,3))
     # Return the optimal action (as an integer) under the learned policy
     return max(self.q[state], key=self.q[state].get)
 
@@ -87,20 +88,6 @@ class td_qlearning:
     if state[3] == 'O':
       return -1 * int(state[1])
     return int(state[1])
-
-  def updateState(self, state, action):
-    stateArr = state.split('/')
-    if action == '-':
-      return state
-    stateArr[1] = str(int(stateArr[1]) + int(action))
-    stateArr[0] = str(int(stateArr[0]) - int(action))
-    if stateArr[0] == '1':
-      stateArr[3] = "A"
-      stateArr[1] = str(int(stateArr[0]) + 1)
-    if int(stateArr[0]) <= 4:
-      stateArr[3] = "O"
-      stateArr[1] = str(int(stateArr[0]) + int(stateArr[0]))
-    return "/".join(stateArr)
 
   def printQ(self):
     for state, actions in self.q.items():

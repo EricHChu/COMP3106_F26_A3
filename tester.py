@@ -5,25 +5,39 @@ from pathlib import Path
 
 path = os.getcwd()
 
-print(path)
+for i in range(4):
+    print("-----------------Example" + str(i) + "-------------------")
 
-exampleDir = path + "/Examples/"
+    exampleDir = path + "/Examples/Example" + str(i) + "/"
 
-example3Dir = exampleDir + "Example0/Trials"
+    exampleTrialsDir = exampleDir + "Trials"
 
-example3qs = Path(exampleDir) / "Example0" / "qvalue_tests.csv"
+    exampleQs = Path(exampleDir) / "qvalue_tests.csv"
 
-with open(example3qs, 'r') as file:
-    reader = csv.reader(file)
-    qvals = list(reader)
+    examplePs = Path(exampleDir) / "policy_tests.csv"
 
-#print(qvals)
+    with open(exampleQs, 'r') as file:
+        reader = csv.reader(file)
+        qvals = list(reader)
 
-model = td_qlearning(example3Dir)
+    with open(examplePs, 'r') as file:
+        reader = csv.reader(file)
+        ps = list(reader)
 
-model.printQ()
+    model = td_qlearning(exampleTrialsDir)
 
-for state, action, answer in qvals:
-    q = model.qvalue(state, action)
-    if q != float(answer):
-        print(state, action, q, answer)
+    #model.printQ()
+
+    print("------- Q-Value Errors:")
+
+    for state, action, answer in qvals:
+        q = model.qvalue(state, action)
+        if q != float(answer):
+            print(state, action, q, answer)
+
+    print("------- Policy Errors:")
+
+    for state, answer in ps:
+        policy = model.policy(state)
+        if policy != answer:
+            print(state, policy, answer)
