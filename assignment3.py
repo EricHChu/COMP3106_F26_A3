@@ -14,46 +14,45 @@ class td_qlearning:
       with open(dir / trial, 'r') as file:
         reader = csv.reader(file)
         data.append(list(reader))
-      #Data is a 2d array where each row is a row in the csv
-      #And each row is [state,action]
-    lastUpdate = float('inf')
-    currentUpdate = float('-inf')
+      #Data is a list of 2d arrays where each row in the array is a row in the csv
+      #And each row is of the form [state,action]
+
     convergence = False
-    #while (abs(lastUpdate - currentUpdate) > 0.00000000000000000000000000001):
-    #while currentUpdate != lastUpdate:
     while not convergence:
       convergence = True
-      lastUpdate = currentUpdate
-      currentUpdate = 0
+
+      #Train all trials
       for trial in data:
+
+        #Train each state/action in the trial
         for i in range(len(trial) - 1):
           state, action = trial[i]
-          #if state == "5/5/3/-": print("Seen")
-          #train here
-          #Q(s,a) <- Q(s,a) + a[R(s, a, a') + gamma * max(Q(s', a')) - Q(s,a)]
-          #print(state)
-          '''if state not in self.q:
-            rs = self.reward(state)
-            self.q[state] = {'1': rs, '2': rs, '3': rs, '-': rs}'''
+
+          #Add initial Q(s, a) = r(s)
           if state not in self.q:
             self.q[state] = {}
           if action not in self.q[state]:
             self.q[state][action] = self.reward(state)
-          #print(state, action)
+
+          #Add initial Q(s', a') = r(s)
+          # Test case q-values suggest the data is trained without initializing all possible a' for s', so it is trained that way
+          # Some q-values are negative in the test cases but they are 0 when all a' are initialized to r(s')
+          # This is due to the policy always being best at 0 (an action that doesn't lead to losing) but is actually an unseen state
           nextState, nextAction = trial[i + 1]
           if nextState not in self.q:
-            rs = self.reward(nextState)
             self.q[nextState] = {}
           if nextAction not in self.q[nextState]:
             self.q[nextState][nextAction] = self.reward(nextState)
-          update = self.reward(state) + (gamma * self.q[nextState][self.policy(nextState)]) - self.q[state][action]
+
+          #Update Q(s,a)
+          #Q(s,a) <- Q(s,a) + a[R(s, a, a') + gamma * max(Q(s', a')) - Q(s,a)]
           lastQ = self.q[state][action]
+          update = self.reward(state) + (gamma * self.q[nextState][str(self.policy(nextState))]) - self.q[state][action]
           self.q[state][action] += alpha * update
+
+          #Check for convergence
           if lastQ != self.q[state][action]:
             convergence = False
-          currentUpdate += alpha * update
-      #print("Update: ", currentUpdate)
-      #print(self.printQ())
 
     # directory is the path to a directory containing trials through state space
     # alpha is the learning rate in td-update
@@ -61,25 +60,32 @@ class td_qlearning:
     # Return nothing
     return
 
-  #Return learned qvalue
+  # Return learned qvalue
+  # For Unseen States/Action Pairs: Returns the r(s) of the state
+  # The provided Example 0-3 test cases pass with this instead of returning 0/None
   def qvalue(self, state, action):
     # state is a string representation of a state
     # action is an integer representation of an action
     if state not in self.q:
       return self.reward(state)
-    if action not in self.q[state]:
+    if str(action) not in self.q[state]:
       return self.reward(state)
     # Return the q-value for the state-action pair
-    return self.q[state][action]
+    return self.q[state][str(action)]
 
-  #Return learned policy
+  # Return learned policy
+  # For Unseen States/Action Pairs: Returns the highest valid move
+  # The provided Example 0-3 test cases assert that the return of an unseen state is the highest valid move
   def policy(self, state):
     # state is a string representation of a state
+    stateArr = state.split('/')
     if state not in self.q:
-      print("NOT SEEN")
-      return str(random.randint(1,3))
+      return min(3, int(stateArr[0]))
     # Return the optimal action (as an integer) under the learned policy
-    return max(self.q[state], key=self.q[state].get)
+    policy = max(self.q[state], key=self.q[state].get)
+    if policy == '-':
+      return '-'
+    return int(policy)
 
   def reward(self, state):
     state = state.split('/')

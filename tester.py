@@ -39,5 +39,7 @@ for i in range(4):
 
     for state, answer in ps:
         policy = model.policy(state)
-        if policy != answer:
+        if type(policy) != int:
+            print("what")
+        if str(policy) != answer:
             print(state, policy, answer)
