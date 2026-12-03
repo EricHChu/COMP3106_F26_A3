@@ -1,4 +1,3 @@
-import random
 import csv
 from pathlib import Path
 
@@ -18,7 +17,10 @@ class td_qlearning:
       #And each row is of the form [state,action]
 
     convergence = False
-    while not convergence:
+    iter = 0
+    while not convergence and iter < 10000:
+      iter += 1
+      oldQ = {}
       convergence = True
 
       #Train all trials
@@ -46,13 +48,30 @@ class td_qlearning:
 
           #Update Q(s,a)
           #Q(s,a) <- Q(s,a) + a[R(s, a, a') + gamma * max(Q(s', a')) - Q(s,a)]
-          lastQ = self.q[state][action]
           update = self.reward(state) + (gamma * self.q[nextState][str(self.policy(nextState))]) - self.q[state][action]
+          if state not in oldQ:
+            oldQ[state] = {}
+          if action not in oldQ[state]:
+            oldQ[state][action] = self.q[state][action]
           self.q[state][action] += alpha * update
 
-          #Check for convergence
-          if lastQ != self.q[state][action]:
+      for state, actions in self.q.items():
+        if state not in oldQ:
+          coinsLeft = int(state.split('/')[0])
+          if coinsLeft != 0:
             convergence = False
+            print("STATE NOT FOUND: ", state)
+            break
+          continue
+        for action, qval in actions.items():
+          if action not in oldQ[state]:
+            convergence = False
+            break
+          elif qval != oldQ[state][action]:
+            convergence = False
+            break
+        if convergence == False:
+          break
 
     # directory is the path to a directory containing trials through state space
     # alpha is the learning rate in td-update
@@ -76,6 +95,8 @@ class td_qlearning:
   # Return learned policy
   # For Unseen States/Action Pairs: Returns the highest valid move
   # The provided Example 0-3 test cases assert that the return of an unseen state is the highest valid move
+  # Additionally, unseen states are not initialized, so their q-values cannot be considered when finding the policy
+  #   - The test cases are true when unseen states have no q-value?? so thats how I implemented it
   def policy(self, state):
     # state is a string representation of a state
     stateArr = state.split('/')
